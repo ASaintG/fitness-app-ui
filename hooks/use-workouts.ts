@@ -2,7 +2,9 @@
 
 import { useFitnessStore } from "@/lib/store/fitness-store"
 import { computeMuscleBalance } from "@/lib/data/calculations"
+import { getWorkoutForPlannerDay } from "@/lib/data/workouts"
 import { formatWorkoutDate } from "@/lib/store/fitness-store"
+import type { PlannerDay } from "@/lib/types/fitness"
 
 export function useWorkouts() {
   const workouts = useFitnessStore((s) => s.workouts)
@@ -14,6 +16,9 @@ export function useWorkouts() {
   const logSet = useFitnessStore((s) => s.logSet)
   const toggleSetComplete = useFitnessStore((s) => s.toggleSetComplete)
   const addSet = useFitnessStore((s) => s.addSet)
+  const removeSet = useFitnessStore((s) => s.removeSet)
+  const addExercise = useFitnessStore((s) => s.addExercise)
+  const removeExercise = useFitnessStore((s) => s.removeExercise)
 
   const muscleBalance = computeMuscleBalance(workouts)
 
@@ -24,6 +29,10 @@ export function useWorkouts() {
 
   const todaysPlan = weeklyPlan.find((d) => d.status === "today")
   const completedCount = weeklyPlan.filter((d) => d.status === "done").length
+
+  function resolveWorkoutForDay(day: PlannerDay) {
+    return getWorkoutForPlannerDay(day, workouts)
+  }
 
   return {
     workouts: history,
@@ -38,5 +47,9 @@ export function useWorkouts() {
     logSet,
     toggleSetComplete,
     addSet,
+    removeSet,
+    addExercise,
+    removeExercise,
+    resolveWorkoutForDay,
   }
 }

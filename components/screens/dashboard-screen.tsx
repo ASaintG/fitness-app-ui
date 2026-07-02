@@ -179,9 +179,9 @@ export function DashboardScreen({
             See all
           </button>
         </div>
-        <div className="flex gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex gap-3 overflow-x-auto px-5 pb-1 lg:grid lg:grid-cols-2 lg:overflow-visible lg:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {recommendations.map((r) => (
-            <Card key={r.id} className="w-60 shrink-0 gap-2 p-4">
+            <Card key={r.id} className="w-60 shrink-0 gap-2 p-4 lg:w-auto">
               <div className="flex items-center justify-between">
                 <Badge variant="secondary" className="bg-accent/15 text-accent">
                   {r.tag}

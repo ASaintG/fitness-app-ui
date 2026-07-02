@@ -116,7 +116,7 @@ export function SettingsScreen({ onClose }: SettingsScreenProps) {
   }
 
   return (
-    <div className="fixed inset-0 z-[60] mx-auto flex max-w-md flex-col bg-background">
+    <div className="fixed inset-0 z-[60] mx-auto flex w-full max-w-lg flex-col bg-background lg:max-w-2xl">
       <header className="flex items-center justify-between px-5 py-4">
         <ScreenHeader eyebrow="Account" title="Settings" />
         <button type="button" onClick={onClose} aria-label="Close settings">

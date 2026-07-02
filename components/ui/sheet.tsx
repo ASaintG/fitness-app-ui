@@ -26,24 +26,43 @@ function Sheet({ open, onOpenChange, children }: SheetProps) {
   )
 }
 
+type SheetContentProps = {
+  className?: string
+  children: React.ReactNode
+  onClose?: () => void
+  /** bottom = mobile sheet; responsive = bottom on mobile, centered dialog on md+ */
+  variant?: "bottom" | "responsive"
+  /** default = narrow sheet; wide = large centered dialog for detail views */
+  size?: "default" | "wide"
+}
+
 function SheetContent({
   className,
   children,
   onClose,
-}: {
-  className?: string
-  children: React.ReactNode
-  onClose?: () => void
-}) {
+  variant = "bottom",
+  size = "default",
+}: SheetContentProps) {
+  const isResponsive = variant === "responsive"
+  const isWide = size === "wide"
+
   return (
     <div
       data-slot="sheet-content"
       className={cn(
-        "absolute inset-x-0 bottom-0 z-50 mx-auto flex max-h-[90vh] w-full max-w-md flex-col rounded-t-2xl bg-card p-6 shadow-lg ring-1 ring-foreground/10 animate-in slide-in-from-bottom duration-300",
+        "z-50 flex flex-col bg-card shadow-lg ring-1 ring-foreground/10",
+        isResponsive
+          ? cn(
+              "absolute inset-x-0 bottom-0 mx-auto max-h-[90vh] w-full max-w-lg animate-in rounded-t-2xl p-6 slide-in-from-bottom duration-300",
+              isWide
+                ? "md:inset-auto md:top-1/2 md:left-1/2 md:max-h-[88vh] md:w-[60vw] md:max-w-none md:-translate-x-1/2 md:-translate-y-1/2 md:animate-in md:fade-in-0 md:zoom-in-95 md:rounded-2xl md:slide-in-from-bottom-0 md:p-8"
+                : "md:inset-auto md:top-1/2 md:left-1/2 md:max-h-[85vh] md:w-[min(92vw,56rem)] md:-translate-x-1/2 md:-translate-y-1/2 md:animate-in md:fade-in-0 md:zoom-in-95 md:rounded-2xl md:slide-in-from-bottom-0",
+            )
+          : "absolute inset-x-0 bottom-0 mx-auto max-h-[90vh] w-full max-w-md animate-in rounded-t-2xl p-6 slide-in-from-bottom duration-300",
         className,
       )}
     >
-      <div className="mx-auto mb-4 h-1 w-10 shrink-0 rounded-full bg-muted" />
+      <div className={cn("mx-auto mb-4 h-1 w-10 shrink-0 rounded-full bg-muted", isResponsive && "md:hidden")} />
       {onClose ? (
         <button
           type="button"
@@ -60,7 +79,7 @@ function SheetContent({
 }
 
 function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="sheet-header" className={cn("mb-4 flex flex-col gap-1.5", className)} {...props} />
+  return <div data-slot="sheet-header" className={cn("mb-4 flex flex-col gap-1.5 pr-8", className)} {...props} />
 }
 
 function SheetTitle({ className, ...props }: React.ComponentProps<"h2">) {

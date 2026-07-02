@@ -1,44 +1,45 @@
-import type { AppState, PlannerDay, WorkoutExercise } from "@/lib/types/fitness"
+import type { AppState, PlannerDay, TemplateExercise, WorkoutExercise } from "@/lib/types/fitness"
 import { buildUserTargets, getTodayDateString } from "@/lib/data/calculations"
+import { templateToSetLogs } from "@/lib/data/workouts"
 
 const today = getTodayDateString()
 
-const pushExercises: WorkoutExercise[] = [
+const pushExercises: TemplateExercise[] = [
   { name: "Barbell Bench Press", sets: 4, reps: 8, muscle: "Chest" },
   { name: "Overhead Press", sets: 3, reps: 10, muscle: "Shoulders" },
   { name: "Incline Dumbbell Press", sets: 3, reps: 12, muscle: "Chest" },
   { name: "Cable Tricep Pushdown", sets: 4, reps: 15, muscle: "Triceps" },
 ]
 
-const pullExercises: WorkoutExercise[] = [
+const pullExercises: TemplateExercise[] = [
   { name: "Deadlift", sets: 4, reps: 6, muscle: "Back" },
   { name: "Pull-ups", sets: 4, reps: 10, muscle: "Back" },
   { name: "Barbell Row", sets: 3, reps: 10, muscle: "Back" },
   { name: "Hammer Curls", sets: 3, reps: 12, muscle: "Biceps" },
 ]
 
-const legExercises: WorkoutExercise[] = [
+const legExercises: TemplateExercise[] = [
   { name: "Back Squat", sets: 5, reps: 5, muscle: "Quads" },
   { name: "Romanian Deadlift", sets: 3, reps: 10, muscle: "Hamstrings" },
   { name: "Leg Press", sets: 3, reps: 12, muscle: "Quads" },
   { name: "Calf Raises", sets: 4, reps: 18, muscle: "Calves" },
 ]
 
-const lowerBodyExercises: WorkoutExercise[] = [
+const lowerBodyExercises: TemplateExercise[] = [
   { name: "Front Squat", sets: 4, reps: 6, muscle: "Quads" },
   { name: "Bulgarian Split Squat", sets: 3, reps: 10, muscle: "Glutes" },
   { name: "Leg Curl", sets: 3, reps: 12, muscle: "Hamstrings" },
   { name: "Hip Thrust", sets: 4, reps: 10, muscle: "Glutes" },
 ]
 
-const upperHypertrophyExercises: WorkoutExercise[] = [
+const upperHypertrophyExercises: TemplateExercise[] = [
   { name: "Lat Pulldown", sets: 4, reps: 12, muscle: "Back" },
   { name: "Cable Row", sets: 3, reps: 12, muscle: "Back" },
   { name: "Lateral Raises", sets: 3, reps: 15, muscle: "Shoulders" },
   { name: "EZ Bar Curl", sets: 3, reps: 12, muscle: "Biceps" },
 ]
 
-export const WORKOUT_TEMPLATES: Record<string, WorkoutExercise[]> = {
+export const WORKOUT_TEMPLATES: Record<string, TemplateExercise[]> = {
   "Push Day": pushExercises,
   "Pull Day": pullExercises,
   "Leg Day": legExercises,
@@ -46,13 +47,37 @@ export const WORKOUT_TEMPLATES: Record<string, WorkoutExercise[]> = {
   "Upper Body Hypertrophy": upperHypertrophyExercises,
 }
 
+export const MUSCLE_GROUPS = [
+  "Chest",
+  "Back",
+  "Shoulders",
+  "Biceps",
+  "Triceps",
+  "Quads",
+  "Hamstrings",
+  "Glutes",
+  "Calves",
+  "Core",
+] as const
+
 function daysAgo(n: number): string {
   const d = new Date()
   d.setDate(d.getDate() - n)
   return d.toISOString().slice(0, 10)
 }
 
-export function getWeeklyPlan(): PlannerDay[] {
+function toWorkoutExercises(templates: TemplateExercise[]): WorkoutExercise[] {
+  return templates.map((ex) => ({
+    name: ex.name,
+    muscle: ex.muscle,
+    setLogs: templateToSetLogs(ex).map((log, i) => ({
+      weight: 60 + i * 5,
+      reps: log.reps,
+    })),
+  }))
+}
+
+export function getWeeklyPlan(workoutIds?: Record<string, string>): PlannerDay[] {
   return [
     {
       day: "Monday",
@@ -61,6 +86,7 @@ export function getWeeklyPlan(): PlannerDay[] {
       focus: "Chest · Shoulders",
       status: "done",
       templateExercises: pushExercises,
+      workoutId: workoutIds?.Monday,
     },
     {
       day: "Tuesday",
@@ -69,6 +95,7 @@ export function getWeeklyPlan(): PlannerDay[] {
       focus: "Back · Biceps",
       status: "done",
       templateExercises: pullExercises,
+      workoutId: workoutIds?.Tuesday,
     },
     {
       day: "Wednesday",
@@ -77,6 +104,7 @@ export function getWeeklyPlan(): PlannerDay[] {
       focus: "Quads · Glutes",
       status: "done",
       templateExercises: legExercises,
+      workoutId: workoutIds?.Wednesday,
     },
     {
       day: "Thursday",
@@ -85,6 +113,7 @@ export function getWeeklyPlan(): PlannerDay[] {
       focus: "Chest · Triceps",
       status: "done",
       templateExercises: pushExercises,
+      workoutId: workoutIds?.Thursday,
     },
     {
       day: "Friday",
@@ -114,6 +143,49 @@ export function getWeeklyPlan(): PlannerDay[] {
 
 export function getSeedState(): AppState {
   const user = buildUserTargets("Jordan Reyes", 80.9, 181, "Muscle Gain")
+
+  const workouts = [
+    {
+      id: "w1",
+      title: "Push Day",
+      focus: "Chest · Shoulders · Triceps",
+      date: daysAgo(4),
+      completedAt: daysAgo(4) + "T10:30:00",
+      duration: 58,
+      volume: 8.4,
+      exercises: toWorkoutExercises(pushExercises),
+    },
+    {
+      id: "w2",
+      title: "Pull Day",
+      focus: "Back · Biceps",
+      date: daysAgo(3),
+      completedAt: daysAgo(3) + "T11:00:00",
+      duration: 64,
+      volume: 9.1,
+      exercises: toWorkoutExercises(pullExercises),
+    },
+    {
+      id: "w3",
+      title: "Leg Day",
+      focus: "Quads · Hamstrings · Glutes",
+      date: daysAgo(2),
+      completedAt: daysAgo(2) + "T09:45:00",
+      duration: 71,
+      volume: 11.2,
+      exercises: toWorkoutExercises(legExercises),
+    },
+    {
+      id: "w4",
+      title: "Push Day",
+      focus: "Chest · Triceps",
+      date: daysAgo(1),
+      completedAt: daysAgo(1) + "T18:00:00",
+      duration: 55,
+      volume: 7.8,
+      exercises: toWorkoutExercises(pushExercises),
+    },
+  ]
 
   return {
     user,
@@ -161,38 +233,7 @@ export function getSeedState(): AppState {
         fat: 15,
       },
     ],
-    workouts: [
-      {
-        id: "w1",
-        title: "Push Day",
-        focus: "Chest · Shoulders · Triceps",
-        date: daysAgo(0),
-        completedAt: daysAgo(0) + "T10:30:00",
-        duration: 58,
-        volume: 8.4,
-        exercises: pushExercises,
-      },
-      {
-        id: "w2",
-        title: "Pull Day",
-        focus: "Back · Biceps",
-        date: daysAgo(1),
-        completedAt: daysAgo(1) + "T11:00:00",
-        duration: 64,
-        volume: 9.1,
-        exercises: pullExercises,
-      },
-      {
-        id: "w3",
-        title: "Leg Day",
-        focus: "Quads · Hamstrings · Glutes",
-        date: daysAgo(2),
-        completedAt: daysAgo(2) + "T09:45:00",
-        duration: 71,
-        volume: 11.2,
-        exercises: legExercises,
-      },
-    ],
+    workouts,
     weightEntries: [
       { id: "we1", weight: 78.4, date: daysAgo(49) },
       { id: "we2", weight: 78.1, date: daysAgo(42) },
@@ -203,7 +244,12 @@ export function getSeedState(): AppState {
       { id: "we7", weight: 80.4, date: daysAgo(7) },
       { id: "we8", weight: 80.9, date: today },
     ],
-    weeklyPlan: getWeeklyPlan(),
+    weeklyPlan: getWeeklyPlan({
+      Monday: "w1",
+      Tuesday: "w2",
+      Wednesday: "w3",
+      Thursday: "w4",
+    }),
     dailyMetrics: [
       {
         date: today,

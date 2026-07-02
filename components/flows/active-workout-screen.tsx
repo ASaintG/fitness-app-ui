@@ -1,11 +1,12 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Check, Clock, Plus, X } from "lucide-react"
+import { Check, Clock, Plus, Trash2, X } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
+import { AddExerciseSheet } from "@/components/flows/add-exercise-sheet"
 import { useWorkouts } from "@/hooks/use-workouts"
 import { cn } from "@/lib/utils"
 
@@ -25,12 +26,15 @@ export function ActiveWorkoutScreen({ onClose }: ActiveWorkoutScreenProps) {
     logSet,
     toggleSetComplete,
     addSet,
+    removeSet,
+    removeExercise,
     finishWorkout,
     cancelWorkout,
   } = useWorkouts()
 
   const [elapsed, setElapsed] = useState(0)
   const [weightInputs, setWeightInputs] = useState<Record<string, string>>({})
+  const [addExerciseOpen, setAddExerciseOpen] = useState(false)
 
   useEffect(() => {
     if (!activeWorkout) return
@@ -58,8 +62,17 @@ export function ActiveWorkoutScreen({ onClose }: ActiveWorkoutScreenProps) {
     return `${exIdx}-${setIdx}`
   }
 
+  function handleRemoveSet(exIdx: number, setIdx: number) {
+    removeSet(exIdx, setIdx)
+    setWeightInputs((prev) => {
+      const next = { ...prev }
+      delete next[key(exIdx, setIdx)]
+      return next
+    })
+  }
+
   return (
-    <div className="fixed inset-0 z-[60] mx-auto flex max-w-md flex-col bg-background">
+    <div className="fixed inset-0 z-[60] mx-auto flex w-full max-w-lg flex-col bg-background lg:max-w-2xl">
       <header className="flex items-center justify-between border-b border-border px-5 py-4">
         <button type="button" onClick={handleCancel} aria-label="Cancel workout">
           <X className="size-5 text-muted-foreground" />
@@ -79,10 +92,20 @@ export function ActiveWorkoutScreen({ onClose }: ActiveWorkoutScreenProps) {
 
         <div className="flex flex-col gap-4">
           {activeWorkout.exercises.map((exercise, exIdx) => (
-            <Card key={exercise.name} className="gap-3 p-4">
-              <div>
-                <p className="font-semibold text-foreground">{exercise.name}</p>
-                <p className="text-xs text-muted-foreground">{exercise.muscle}</p>
+            <Card key={`${exercise.name}-${exIdx}`} className="gap-3 p-4">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p className="font-semibold text-foreground">{exercise.name}</p>
+                  <p className="text-xs text-muted-foreground">{exercise.muscle}</p>
+                </div>
+                <Button
+                  size="icon-sm"
+                  variant="ghost"
+                  aria-label={`Remove ${exercise.name}`}
+                  onClick={() => removeExercise(exIdx)}
+                >
+                  <Trash2 className="size-4 text-muted-foreground" />
+                </Button>
               </div>
 
               <div className="flex flex-col gap-2">
@@ -128,6 +151,15 @@ export function ActiveWorkoutScreen({ onClose }: ActiveWorkoutScreenProps) {
                     >
                       <Check className="size-4" />
                     </button>
+                    <Button
+                      size="icon-sm"
+                      variant="ghost"
+                      disabled={exercise.sets.length <= 1}
+                      aria-label="Remove set"
+                      onClick={() => handleRemoveSet(exIdx, setIdx)}
+                    >
+                      <Trash2 className="size-3.5 text-muted-foreground" />
+                    </Button>
                   </div>
                 ))}
               </div>
@@ -143,6 +175,11 @@ export function ActiveWorkoutScreen({ onClose }: ActiveWorkoutScreenProps) {
               </Button>
             </Card>
           ))}
+
+          <Button variant="outline" className="w-full gap-2" onClick={() => setAddExerciseOpen(true)}>
+            <Plus className="size-4" />
+            Add exercise
+          </Button>
         </div>
       </div>
 
@@ -151,6 +188,8 @@ export function ActiveWorkoutScreen({ onClose }: ActiveWorkoutScreenProps) {
           Finish workout
         </Button>
       </footer>
+
+      <AddExerciseSheet open={addExerciseOpen} onOpenChange={setAddExerciseOpen} />
     </div>
   )
 }

@@ -26,11 +26,24 @@ export type Meal = {
   fat: number
 }
 
+export type SetLog = {
+  weight: number
+  reps: number
+}
+
+/** Exercise in a completed workout session (detailed set logs) */
 export type WorkoutExercise = {
   name: string
+  muscle: string
+  setLogs: SetLog[]
+}
+
+/** Exercise in a workout template / planner (target sets × reps) */
+export type TemplateExercise = {
+  name: string
+  muscle: string
   sets: number
   reps: number
-  muscle: string
 }
 
 export type WorkoutSession = {
@@ -86,7 +99,8 @@ export type PlannerDay = {
   title: string
   focus: string
   status: PlannerDayStatus
-  templateExercises?: WorkoutExercise[]
+  templateExercises?: TemplateExercise[]
+  workoutId?: string
 }
 
 export type Recommendation = {
@@ -118,5 +132,5 @@ export type AppState = {
 export type WorkoutTemplate = {
   title: string
   focus: string
-  exercises: WorkoutExercise[]
+  exercises: TemplateExercise[]
 }

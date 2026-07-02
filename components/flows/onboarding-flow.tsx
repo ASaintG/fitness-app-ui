@@ -33,7 +33,7 @@ export function OnboardingFlow() {
   }
 
   return (
-    <div className="mx-auto flex min-h-svh w-full max-w-md flex-col bg-background px-5 py-8">
+    <div className="mx-auto flex min-h-svh w-full max-w-lg flex-col bg-background px-5 py-8 lg:max-w-xl lg:px-8">
       <div className="mb-8 flex items-center gap-3">
         <span className="flex size-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
           <Dumbbell className="size-6" />
